@@ -16,7 +16,10 @@ def req(url, raw=False):
             return r.read() if raw else json.load(r)
         except urllib.error.HTTPError as e:
             if e.code != 429: raise
-    raise SystemExit("rate limited")
+            why = "rate limited"
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:  # a dropped connection: wait and retry
+            why = f"network error: {e}"
+    raise SystemExit(why)
 rows = [l.rstrip("\n").split("\t") for l in open(sys.argv[1], encoding="utf-8") if l.strip()]
 out = sys.argv[2]; os.makedirs(out, exist_ok=True)
 credits = json.load(open(sys.argv[3], encoding="utf-8")) if os.path.exists(sys.argv[3]) else {}
@@ -34,6 +37,8 @@ for key, title in rows:
     credits[key] = {"file": key + ext, "title": title, "author": strip(m.get("Artist", {}).get("value"))[:120],
                     "license": strip(m.get("LicenseShortName", {}).get("value")), "page": ii.get("descriptionurl"),
                     "w": ii.get("thumbwidth") or ii["width"], "h": ii.get("thumbheight") or ii["height"]}
+    # save after every image, so a later failure never leaves a downloaded picture without its credit
+    with open(sys.argv[3], "w", encoding="utf-8") as f:
+        json.dump(credits, f, ensure_ascii=False, indent=1)
     print(key, credits[key]["w"], credits[key]["h"], credits[key]["license"], "|", credits[key]["author"][:50], flush=True)
     time.sleep(2)
-json.dump(credits, open(sys.argv[3], "w", encoding="utf-8"), ensure_ascii=False, indent=1)

@@ -10,7 +10,10 @@ def get(url):
         try: return json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30))
         except urllib.error.HTTPError as e:
             if e.code != 429: raise
-    raise SystemExit("rate limited")
+            why = "rate limited"
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:  # a dropped connection: wait and retry
+            why = f"network error: {e}"
+    raise SystemExit(why)
 for q in qs:
     print("===", q, flush=True)
     url = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({

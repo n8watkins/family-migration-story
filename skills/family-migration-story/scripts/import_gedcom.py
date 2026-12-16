@@ -20,6 +20,8 @@ def parse_date(s):
         return f"{(a or '').lstrip('~')[:4]}/{(b or '').lstrip('~')[:4]}"
     approx = bool(re.match(r"(ABT|EST|CAL|BEF|AFT)\b", s))
     s = re.sub(r"^(ABT|EST|CAL|BEF|AFT|FROM|TO|INT)\s+", "", s)
+    # Before 1752 the English year began on 25 March, so "10 JAN 1715/16" is January 1716 in today's calendar
+    s = re.sub(r"\b(\d{3,4})/(\d{4}|\d{1,2})\b", lambda m: str(int(m.group(1)) + 1), s)
     parts = s.split()
     y = next((p for p in reversed(parts) if re.fullmatch(r"\d{3,4}", p)), None)
     if not y:
@@ -28,6 +30,35 @@ def parse_date(s):
     if len(parts) == 3 and parts[1] in MONTHS and parts[0].isdigit():
         out = f"{y}-{MONTHS[parts[1]]:02d}-{int(parts[0]):02d}"
     return ("~" if approx else "") + out
+
+
+MAX_AGE = 110
+
+
+def birth_years(people, fams, ids):
+    """Latest plausible birth year per person: their own, else estimated from children, spouse or parents (None = no clue)."""
+    known = {}
+    for p in people:
+        ys = re.findall(r"\d{4}", p["birth"]["date"] or "")
+        if ys:
+            known[p["id"]] = int(ys[-1])
+    est = dict(known)
+    for _ in people:  # each pass reaches one generation further; stop when nothing changes
+        before = len(est)
+        for p in people:
+            for parent in (p["father"], p["mother"]):
+                if p["id"] in est and parent and parent not in est:
+                    est[parent] = est[p["id"]] - 15
+                if parent in est and p["id"] not in est:
+                    est[p["id"]] = est[parent] + 60
+        for f in fams.values():
+            a, b = ids.get(f.get("husb")), ids.get(f.get("wife"))
+            for x, y in ((a, b), (b, a)):
+                if x in est and y and y not in est:
+                    est[y] = est[x] + 30
+        if len(est) == before:
+            break
+    return est
 
 
 def records(lines):
@@ -113,6 +144,11 @@ def main(src, out, subject=None):
             "residences": r.get("residences", []),
             "notes": " ".join(r["notes"]) or None,
         })
+    # Many trees leave the death record out for early ancestors: nobody born over MAX_AGE years ago is living
+    born = birth_years(people, fams, ids)
+    for p in people:
+        if born.get(p["id"], 9999) < date.today().year - MAX_AGE:
+            p["living"] = False
     events = []
     for f in fams.values():
         if f.get("MARR.DATE") or f.get("MARR.PLAC"):
