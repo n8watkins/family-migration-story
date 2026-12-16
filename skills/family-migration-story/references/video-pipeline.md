@@ -47,7 +47,11 @@ Other languages (macOS built-in voices, e.g. `say -v '?'` lists them; English "S
 ```bash
 npm run vo -- --engine say --voice Samantha
 ```
-Then check every line by ear-proxy (local Whisper):
+No voice for this language or platform (for example English on Linux)? Make a captions-only film and skip the listening check:
+```bash
+npm run vo -- --engine captions
+```
+Check every narrated line by ear-proxy (local Whisper):
 ```bash
 ~/.cache/family-migration-story/venv/bin/python -I $SKILL/scripts/asr_check.py . --lang tr
 ```
