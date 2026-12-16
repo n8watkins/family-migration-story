@@ -73,7 +73,7 @@ zsh $SKILL/scripts/new_project.sh <work>/video
 zsh $SKILL/scripts/setup_tts.sh                          # once per machine
 # fill video/src/data/*.json, fetch images with commons_fetch.py
 npm run geo && npm run check
-npm run vo -- --engine yazgi --voice male-01             # or --engine say --voice <macOS voice>
+npm run vo -- --engine yazgi --voice male-01             # or --engine say --voice <macOS voice>, or --engine captions (no voice)
 ~/.cache/family-migration-story/venv/bin/python -I $SKILL/scripts/asr_check.py . --lang tr
 npx remotion still FamilyStory out/check/a.jpg --frame=<n> --scale=0.5   # look before rendering
 npm run render

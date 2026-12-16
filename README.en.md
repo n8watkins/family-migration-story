@@ -59,7 +59,7 @@ The work goes in stages (tree, research, report, story, video), and each stage l
 
 The built-in voice is Turkish.
 For English, the video step uses the voices that come with macOS (`npm run vo -- --engine say --voice Samantha`).
-On Linux and Windows the report works fully, but there is no English voice yet.
+On Linux and Windows there is no English voice yet, but you can make the same video with captions and no voice (`npm run vo -- --engine captions`).
 
 ## Privacy
 

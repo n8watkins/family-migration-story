@@ -4,7 +4,8 @@
 // usage:
 //   node scripts/gen-vo.mjs --engine yazgi --voice male-01            # Turkish, open-source yazgi-tts-1 (best Turkish quality)
 //   node scripts/gen-vo.mjs --engine say   --voice Yelda              # macOS built-in voices, any installed language
-//   node scripts/gen-vo.mjs --timeline-only                           # re-time after editing story.json without re-synthesizing
+//   node scripts/gen-vo.mjs --engine captions                         # no voice, any platform: each line stays up long enough to read
+//   node scripts/gen-vo.mjs --timeline-only                          # re-time after editing story.json without re-synthesizing
 //   ... --only giris-2,sema-1                                         # re-synthesize just these lines
 //
 // yazgi needs the venv from the skill's setup_tts.sh (or set FMS_TTS_PYTHON to a python that has yazgi-tts).
@@ -19,7 +20,8 @@ const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
 const ENGINE = opt("--engine", "yazgi");
 const VOICE = opt("--voice", ENGINE === "yazgi" ? "male-01" : "Yelda");
 const ONLY = opt("--only") ? new Set(opt("--only").split(",")) : null;
-const TIMELINE_ONLY = args.includes("--timeline-only");
+const CAPTIONS = ENGINE === "captions";
+const TIMELINE_ONLY = CAPTIONS || args.includes("--timeline-only");
 
 const FPS = 30;
 const LEAD = 0.7, GAP = 0.5, TAIL = 1.1, CARD_LEAD = 2.1; // seconds
@@ -48,7 +50,7 @@ if (!TIMELINE_ONLY) {
       console.log(l.base);
     }
   } else if (todo.length) {
-    throw new Error(`unknown engine ${ENGINE} (yazgi | say)`);
+    throw new Error(`unknown engine ${ENGINE} (yazgi | say | captions)`);
   }
   for (const l of todo) {
     // 48 kHz mono, with 30 ms fades so cuts never click
@@ -59,15 +61,16 @@ if (!TIMELINE_ONLY) {
 
 // ---- timeline ----
 const dur = (f) => parseFloat(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString());
+const readTime = (text) => Math.max(3, 1.2 + text.length / 14); // captions: about 14 characters a second, never under 3 s
 const scenes = [];
 let cursor = 0;
 for (const sc of story) {
   let t = LEAD + (sc.card ? CARD_LEAD : 0);
   const out = (sc.say || []).map((text, k) => {
     const f = `public/vo/${sc.id}-${k + 1}.wav`;
-    if (!fs.existsSync(f)) throw new Error(`missing ${f}: run without --timeline-only`);
-    const d = dur(f);
-    const line = { file: `vo/${sc.id}-${k + 1}.wav`, text, from: Math.round(t * FPS), frames: Math.ceil(d * FPS) };
+    if (!CAPTIONS && !fs.existsSync(f)) throw new Error(`missing ${f}: run without --timeline-only`);
+    const d = CAPTIONS ? readTime(text) : dur(f);
+    const line = { file: CAPTIONS ? null : `vo/${sc.id}-${k + 1}.wav`, text, from: Math.round(t * FPS), frames: Math.ceil(d * FPS) };
     t += d + GAP;
     return line;
   });
@@ -75,5 +78,5 @@ for (const sc of story) {
   scenes.push({ id: sc.id, from: cursor, frames, lines: out });
   cursor += frames;
 }
-fs.writeFileSync("src/data/timeline.json", JSON.stringify({ fps: FPS, total: cursor, voice: `${ENGINE}/${VOICE}`, scenes }, null, 1));
+fs.writeFileSync("src/data/timeline.json", JSON.stringify({ fps: FPS, total: cursor, voice: CAPTIONS ? "captions" : `${ENGINE}/${VOICE}`, scenes }, null, 1));
 console.log(`timeline: ${(cursor / FPS).toFixed(1)} s, ${lines.length} lines, ${scenes.length} scenes`);

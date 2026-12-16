@@ -19,7 +19,7 @@ type StoryScene = {
   say: string[]; facts?: string[]; imgs?: ImgCue[]; credits?: boolean;
   origins?: [string, number, string][]; // [label, percent, branch key or #colour]: ancestry bar
 };
-type Line = { file: string; text: string; from: number; frames: number };
+type Line = { file: string | null /* null: captions only, no narration */; text: string; from: number; frames: number };
 type TScene = { id: string; from: number; frames: number; lines: Line[] };
 type Credit = { file: string; title: string; author: string; license: string; page: string; w: number; h: number };
 
@@ -66,7 +66,7 @@ const zoomInterp = (p0: View, p1: View) => {
 };
 
 const creditLine = (c: Credit) => {
-  const author = c.author.replace(/Unknown author/gi, "").replace(/Unknown photographer/gi, "").trim();
+  const author = c.author.replace(/Unknown author/gi, "").replace(/Unknown photographer/gi, "").replace(/\s*\(\s*(talk|uploads|contribs)\s*\)/gi, "").trim();
   const lic = /public domain|^pd/i.test(c.license) ? META.ui.publicDomain : /no restrictions/i.test(c.license) ? META.ui.noRestrictions : c.license === "Attribution" ? "CC BY" : c.license;
   return `${author ? author + " · " : ""}${lic} · ${META.ui.commons}`;
 };
@@ -236,7 +236,7 @@ export const MapStory: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ backgroundColor: BASE.sea, fontFamily: FONT, color: BASE.ink }}>
-      {TL.scenes.map((s) => s.lines.map((l) => <Audio key={l.file} src={staticFile(l.file)} from={s.from + l.from} />))}
+      {TL.scenes.map((s) => s.lines.map((l) => l.file && <Audio key={l.file} src={staticFile(l.file)} from={s.from + l.from} />))}
 
       <AbsoluteFill style={{ opacity: globalOp }}>
         {/* map */}
@@ -300,7 +300,7 @@ export const MapStory: React.FC = () => {
           return (
             <div key={s.key} style={{ position: "absolute", left: 90, top: 250, opacity: s.op, transform: `scale(${inS.toFixed(4)})`, transformOrigin: "left center" }}>
               <div style={{ position: "relative", width: Math.max(w, 560), height: h, overflow: "hidden", borderRadius: 10, boxShadow: "0 18px 60px rgba(0,0,0,.65)", outline: "1px solid rgba(255,255,255,.12)", background: "#0b0c10" }}>
-                <Img src={staticFile("img/" + c.file)} style={{ position: "absolute", left: (Math.max(w, 560) - w) / 2, top: 0, width: w, height: h, objectFit: "cover", transform: `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`, willChange: "transform" }} />
+                <Img src={staticFile("img/" + c.file)} style={{ position: "absolute", left: (Math.max(w, 560) - w) / 2, top: 0, width: w, height: h, objectFit: "cover", transform: `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`, transformOrigin: r < 1 ? "center 8%" : "center" /* portraits: never crop the head */, willChange: "transform" }} />
                 <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "40px 18px 12px", background: "linear-gradient(180deg, rgba(8,10,14,0), rgba(8,10,14,.88))" }}>
                   <div style={{ fontSize: 26, fontWeight: 650, lineHeight: 1.2 }}>{s.caption}</div>
                   <div style={{ fontSize: 16, color: "#bdb8ae", marginTop: 4 }}>{creditLine(c)}</div>
@@ -388,7 +388,7 @@ export const MapStory: React.FC = () => {
               {Object.values(CREDITS).map((c) => (
                 <div key={c.file} style={{ breakInside: "avoid", marginBottom: 6 }}>
                   <span style={{ color: BASE.ink, fontWeight: 600 }}>{c.title.replace(/^File:/, "").replace(/\.(jpg|png)$/i, "")}</span>
-                  <span style={{ color: BASE.muted }}> — {creditLine(c)}</span>
+                  <span style={{ color: BASE.muted }}> · {creditLine(c)}</span>
                 </div>
               ))}
             </div>

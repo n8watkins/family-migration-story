@@ -17,13 +17,13 @@ UI = {
            "conf": {"documented": "belgeli", "probable": "güçlü olasılık", "tradition": "aile/yerel anlatı", "speculative": "tahmin"},
            "then": "O zaman", "now": "Bugün", "names": "Diğer adları", "family": "Ailede", "world": "Dünya", "country": "Ülke",
            "region": "Bölge", "subject": "Kendisi", "gens": {0: "Kendisi", 1: "Ebeveynler", 2: "Büyükanne/babalar", 3: "Büyük büyükler"},
-           "living": "yaşıyor", "accessed": "erişim"},
+           "living": "yaşıyor", "accessed": "erişim", "unknown": "Bilinmiyor"},
     "en": {"people": "People", "gen": "Generation", "born": "Born", "died": "Died", "reg": "Civil register", "places": "Places and their history",
            "timeline": "Timeline", "sources": "Sources", "open": "Open questions", "mix": "Ancestry by origin",
            "conf": {"documented": "documented", "probable": "probable", "tradition": "family/local tradition", "speculative": "speculative"},
            "then": "Then", "now": "Now", "names": "Other names", "family": "Family", "world": "World", "country": "Country",
            "region": "Region", "subject": "Subject", "gens": {0: "Subject", 1: "Parents", 2: "Grandparents", 3: "Great-grandparents"},
-           "living": "living", "accessed": "accessed"},
+           "living": "living", "accessed": "accessed", "unknown": "Not known"},
 }
 CONF_COL = {"documented": "#2f7d4f", "probable": "#3a6ea5", "tradition": "#a0662b", "speculative": "#8a5a9e"}
 e = lambda s: html.escape(str(s or ""))
@@ -47,7 +47,7 @@ def main(tree_path, dossier_path, out):
     def walk(pid, w):
         p = P[pid]
         par = [p.get(k) for k in ("father", "mother") if p.get(k) in P]
-        place = p["birth"].get("place") or "?"
+        place = p["birth"].get("place") or L["unknown"]
         place = alias.get(place.lower(), place)
         if not par:
             share[place] += w
@@ -96,7 +96,7 @@ def main(tree_path, dossier_path, out):
     tl = []
     for p in t["people"]:
         if year(p["birth"].get("date")):
-            tl.append((str(p["birth"]["date"]).lstrip("~"), "family", f'{name(p)} · {L["born"].lower()} · {p["birth"].get("place") or ""}', [], None))
+            tl.append((str(p["birth"]["date"]).lstrip("~"), "family", " · ".join(x for x in (name(p), L["born"].lower(), p["birth"].get("place")) if x), [], None))
         dd = p.get("death") or {}
         if year(dd.get("date")):
             tl.append((str(dd["date"]), "family", f'{name(p)} · {L["died"].lower()}', [], None))
