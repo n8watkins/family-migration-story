@@ -1,6 +1,6 @@
 # Archives and literature by region
 
-Contents: Everywhere · Turkey and the Ottoman Empire · Population exchange 1923 · Greece · Balkans (Bulgaria, Bosnia, Serbia, North Macedonia, Albania) · Caucasus and the Russian Empire · Middle East and North Africa · Europe and the Americas · Name-based record searches
+Contents: Everywhere · Turkey and the Ottoman Empire · Population exchange 1923 · Greece · Balkans (Bulgaria, Bosnia, Serbia, North Macedonia, Albania) · Caucasus and the Russian Empire · Middle East and North Africa · Europe and the Americas · Colonial New England and the westward move · Name-based record searches
 
 What each archive is good for, and how to get in. Archives marked *(no API)* are read with WebFetch or the built-in browser; `scripts/research/archives.py --links` prints search links for the main ones. URLs change: if one fails, search for the institution's name.
 
@@ -66,8 +66,17 @@ What each archive is good for, and how to get in. Archives marked *(no API)* are
 ## Europe and the Americas (emigrant branches)
 
 - **Germany**: Bundesarchiv; local city archives (Stadtarchiv) for guest-worker arrivals after 1961; DOMiD (migration documentation centre, Cologne).
-- **USA**: NARA (https://www.archives.gov); Chronicling America (US newspapers); Ellis Island arrival records.
+- **USA**: NARA (https://www.archives.gov); Chronicling America (US newspapers); Ellis Island arrival records. Families there before 1800: see the next section.
 - **UK, France, Netherlands, Sweden**: national archives and newspaper archives (Gallica for France; Delpher for the Netherlands).
+
+## Colonial New England and the westward move
+
+- **Vital records**: the published town series *Vital Records of … to the Year 1850* (Massachusetts) and the Barbour Collection (Connecticut), both on Internet Archive. Before 1752 the English year began on 25 March, so a winter date is written with two years (`10 Jan 1715/16`); the importer stores the second, modern one.
+- **Town and county histories**: good for the settlement, the church and the militia company, weak on descent. Nineteenth-century books often claim a *Mayflower* ancestor without proof and merge two men of the same name. Treat a descent found only there as `tradition`.
+- **Mayflower descent**: the passenger list is settled, so check the claimed passenger first. The General Society of Mayflower Descendants (https://themayflowersociety.org) publishes the *Mayflower Families Through Five Generations* volumes and keeps past members' approved lineage papers. A lineage approved long ago may not be accepted today.
+- **Revolutionary War**: NARA pension files (series M804), state rolls (*Massachusetts Soldiers and Sailors*, New Hampshire State Papers), and the DAR Genealogical Research System (https://services.dar.org).
+- **Upstate New York after 1790**: the Holland Purchase and the Military Tract; state censuses of 1855, 1865, 1875, 1892, 1905, 1915 and 1925 (1855 says how long each person had lived in the town); NYS Historic Newspapers (https://nyshistoricnewspapers.org).
+- **Same name, different person**: match place, dates and spouse before joining two records. Where two sources name different parents, keep both, write the conflict into `open_questions`, and grade the link `probable` at best.
 
 ## Name-based record searches
 
